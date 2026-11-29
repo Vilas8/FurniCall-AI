@@ -74,3 +74,13 @@ Set `LLM_PROVIDER=ollama` in `backend/.env`. Without Ollama, the demo uses a det
 ## Repository structure
 
 See `docs/architecture.md` and `docs/roadmap.md`.
+
+
+## Deploy a public demo on Render
+
+1. Open https://dashboard.render.com/blueprints and connect this GitHub repository.
+2. Select the `deploy/render-free` branch and apply the Blueprint.
+3. Render creates `furnicall-api` and `furnicall-web` from `render.yaml`.
+4. Wait for both services to finish deploying. Open the web service URL and check the API at `/health` and `/docs`.
+
+The free services may sleep when idle and take time to wake. The SQLite database is stored on an ephemeral filesystem and can be reset during redeploy/restart; this is acceptable only for a disposable demo. Use a managed persistent database before relying on stored customer leads. The hosted browser simulator does not place real telephone calls.
