@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from sqlalchemy import DateTime, Integer, String, Text
+from sqlalchemy import Boolean, DateTime, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 from app.db import Base
 
@@ -42,4 +42,16 @@ class TelephonyCall(Base):
     consent_reference: Mapped[str] = mapped_column(String(120))
     status: Mapped[str] = mapped_column(String(40), default="queued")
     direction: Mapped[str] = mapped_column(String(20), default="outbound")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now_utc)
+
+
+class CallConsent(Base):
+    __tablename__ = "call_consents"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    consent_reference: Mapped[str] = mapped_column(String(120), unique=True, index=True)
+    phone: Mapped[str] = mapped_column(String(20), index=True)
+    purpose: Mapped[str] = mapped_column(String(40))
+    source: Mapped[str] = mapped_column(String(40))
+    evidence_note: Mapped[str] = mapped_column(String(300), default="")
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now_utc)
