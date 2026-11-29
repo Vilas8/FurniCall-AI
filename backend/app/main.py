@@ -2,13 +2,13 @@ import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.routers import chat, leads, products, calls
+from app.routers import chat, leads, products, calls, telephony
 from app.db import init_db
 
 app = FastAPI(
     title="FurniCall AI API",
-    version="0.1.0",
-    description="Local-first multilingual furniture sales agent prototype",
+    version="0.2.0",
+    description="Multilingual furniture sales agent with a guarded Exotel telephony adapter",
 )
 
 origins = [
@@ -32,6 +32,7 @@ app.include_router(chat.router, prefix="/api")
 app.include_router(leads.router, prefix="/api")
 app.include_router(products.router, prefix="/api")
 app.include_router(calls.router, prefix="/api")
+app.include_router(telephony.router, prefix="/api")
 
 @app.get("/health")
 def health():
