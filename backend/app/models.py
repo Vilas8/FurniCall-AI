@@ -29,3 +29,17 @@ class DemoCall(Base):
     transcript: Mapped[str] = mapped_column(Text, default="")
     duration_seconds: Mapped[int] = mapped_column(Integer, default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now_utc)
+
+class TelephonyCall(Base):
+    __tablename__ = "telephony_calls"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    provider: Mapped[str] = mapped_column(String(30), default="exotel")
+    provider_call_id: Mapped[str] = mapped_column(String(120), unique=True, index=True)
+    phone: Mapped[str] = mapped_column(String(20))
+    customer_name: Mapped[str] = mapped_column(String(120), default="Customer")
+    language: Mapped[str] = mapped_column(String(20), default="Kannada")
+    purpose: Mapped[str] = mapped_column(String(40))
+    consent_reference: Mapped[str] = mapped_column(String(120))
+    status: Mapped[str] = mapped_column(String(40), default="queued")
+    direction: Mapped[str] = mapped_column(String(20), default="outbound")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now_utc)
