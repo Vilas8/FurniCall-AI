@@ -37,11 +37,13 @@ Do not set the promotional flags to true based only on a dashboard checkbox. Obt
 ## Current API endpoints
 
 - GET /api/telephony/readiness — safe configuration status; no credentials exposed.
-- POST /api/telephony/outbound — admin-token protected; requires an Indian mobile number, explicit consent and a CRM consent reference. Promotional calls are blocked until the required compliance configuration is present.
+- POST /api/telephony/consents — admin-token protected; records a consent reference, phone, purpose, capture source and evidence note.
+- POST /api/telephony/consents/{consent_reference}/revoke — admin-token protected; revokes a consent record immediately.
+- POST /api/telephony/outbound — admin-token protected; requires a matching active consent record for the destination number and call purpose. Promotional calls are blocked until the required compliance configuration is present.
 - POST /api/telephony/exotel/status?token=... — receives Exotel terminal status callback.
 - GET /api/telephony/calls — admin-token protected call list.
 
-Outbound requests must include X-Admin-Token: <FURNICALL_ADMIN_TOKEN> and JSON fields to_number, language, purpose, consent_confirmed, and consent_reference.
+All administrative requests must include X-Admin-Token: <FURNICALL_ADMIN_TOKEN>. First create a consent record through /api/telephony/consents using evidence captured outside the call (for example, a website opt-in or an in-store request). Outbound then checks that the consent reference is active and matches both the phone number and purpose. Revoke it through the revoke endpoint when permission is withdrawn.
 
 The outbound endpoint intentionally returns HTTP 409 until EXOTEL_MEDIA_READY=true and a valid EXOTEL_STREAM_URL are configured. This prevents calls being connected to a missing/silent bot. The AgentStream media bridge (speech recognition, conversational turn-taking, TTS, barge-in and call teardown) is the next implementation milestone; do not enable calls before it exists.
 
