@@ -1,0 +1,31 @@
+from datetime import datetime, timezone
+from sqlalchemy import DateTime, Integer, String, Text
+from sqlalchemy.orm import Mapped, mapped_column
+from app.db import Base
+
+def now_utc():
+    return datetime.now(timezone.utc)
+
+class Lead(Base):
+    __tablename__ = "leads"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    name: Mapped[str] = mapped_column(String(120), default="Demo customer")
+    phone: Mapped[str] = mapped_column(String(32), default="")
+    language: Mapped[str] = mapped_column(String(20), default="English")
+    product_interest: Mapped[str] = mapped_column(String(120), default="Not specified")
+    budget: Mapped[str] = mapped_column(String(80), default="Not specified")
+    status: Mapped[str] = mapped_column(String(20), default="warm")
+    notes: Mapped[str] = mapped_column(Text, default="")
+    source: Mapped[str] = mapped_column(String(20), default="browser-demo")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now_utc)
+
+class DemoCall(Base):
+    __tablename__ = "demo_calls"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    direction: Mapped[str] = mapped_column(String(20), default="inbound")
+    customer: Mapped[str] = mapped_column(String(120), default="Demo customer")
+    language: Mapped[str] = mapped_column(String(20), default="English")
+    outcome: Mapped[str] = mapped_column(String(40), default="in-progress")
+    transcript: Mapped[str] = mapped_column(Text, default="")
+    duration_seconds: Mapped[int] = mapped_column(Integer, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now_utc)
