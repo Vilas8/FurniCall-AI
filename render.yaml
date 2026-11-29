@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: furnicall-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: DATABASE_URL
+        value: sqlite:////tmp/furnicall.db
+      - key: LLM_PROVIDER
+        value: mock
+      - key: CORS_ORIGINS
+        value: https://furnicall-web.onrender.com
+  - type: web
+    name: furnicall-web
+    runtime: node
+    plan: free
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_VERSION
+        value: 22.12.0
+      - key: NEXT_PUBLIC_API_URL
+        value: https://furnicall-api.onrender.com/api
