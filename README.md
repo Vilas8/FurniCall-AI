@@ -18,7 +18,7 @@ The default demo has no hosted API dependency:
 - Bolo Speech as an optional local speech server (STT/TTS).
 - Pipecat is the planned real-time voice orchestration integration.
 
-Actual calls to public mobile/landline numbers require a compliant telecom provider and are not $0. Never use the simulator to imply that a PSTN call occurred.
+Actual calls to public mobile/landline numbers require a compliant telecom provider and are not $0. Never use the simulator to imply that a PSTN call occurred. The initial Exotel adapter and setup guide are in [docs/telephony-exotel.md](docs/telephony-exotel.md); outbound calling remains blocked until a real bidirectional media bridge is deployed and verified.
 
 ## Requirements
 
@@ -68,7 +68,8 @@ Set `LLM_PROVIDER=ollama` in `backend/.env`. Without Ollama, the demo uses a det
 
 - Browser voice uses the browser's Web Speech API when available; browser speech voices vary by operating system and installed language packs. For reliable multilingual voice, configure Bolo Speech.
 - Browser microphone interaction is not a phone call.
-- PSTN inbound/outbound integration, call recording consent, DND/opt-out checks, approved telemarketing routes and telecom provider credentials are later production tasks.
+- The Exotel API adapter, admin-protected endpoints, consent records and status callback are implemented as an integration foundation; the realtime AgentStream media bridge, inbound Voicebot route, human handoff and provider onboarding remain unfinished.
+- Promotional outbound calls remain disabled until registered sender/telemarketer onboarding, DND preference scrubbing and provider-approved 140-series routing are confirmed.
 - Demo catalogue and leads are synthetic.
 
 ## Repository structure

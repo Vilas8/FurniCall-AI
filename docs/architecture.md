@@ -1,7 +1,11 @@
 # Architecture
 
-Browser (Next.js) -> FastAPI -> local sales agent -> Ollama optional. Browser SpeechRecognition and SpeechSynthesis provide the initial no-key path. Bolo Speech is the planned local STT/TTS engine; Pipecat is the planned realtime audio orchestration layer. Benchmark models on the demo laptop and check each model licence before use.
+Browser (Next.js) -> FastAPI -> multilingual furniture sales agent -> Ollama optional. Browser SpeechRecognition and SpeechSynthesis provide the initial no-key demo. Bolo Speech is a candidate local STT/TTS engine; Pipecat is a candidate realtime orchestration layer. Benchmark language quality, latency, interruptions and model licences before choosing production components.
 
 ## Telephony boundary
 
-Browser simulation is not PSTN. Later add a provider adapter for Asterisk/SIP lab calls and an approved Indian telecom provider for public mobile/landline calls. Add consent, DND/opt-out, lawful calling windows, caller identity, recording notices, retention and audit controls before production.
+The browser simulator is not PSTN. The Exotel adapter provides a guarded outbound Connect Voice AI API client, status callback and call metadata. The provider streams bidirectional audio to a separate secure AgentStream WebSocket service. That media service is not yet deployed, so EXOTEL_MEDIA_READY must remain false and the API refuses to dial.
+
+For inbound, the ExoPhone is routed through an Exotel Voicebot/App Bazaar flow or ExoML/AgentStream. The existing mobile number may forward calls to the ExoPhone if the operator supports it. Outbound caller ID is the provider-approved business number, not the personal SIM.
+
+Before production, add/verify registered sender and telemarketer onboarding, consent evidence, DND preference scrubbing, compliant number series, calling windows, opt-out handling, AI disclosure, recording notice/retention, admin authentication, rate limiting and audit logs.

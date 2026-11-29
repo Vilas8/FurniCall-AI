@@ -5,9 +5,12 @@
 - [x] Kannada/Hindi/English mock dialogue
 - [x] Optional Ollama local model adapter
 - [x] Browser voice demo using browser speech APIs where supported
-- [ ] Bolo Speech STT/TTS adapter and hardware benchmark
-- [ ] Pipecat WebRTC streaming and interruption handling
-- [ ] Structured lead extraction from conversation
-- [ ] Consent capture and opt-out management
-- [ ] Asterisk/SIP lab test
-- [ ] Approved Indian PSTN integration (paid telecom; separate milestone)
+- [x] Exotel outbound API adapter with secrets kept in environment variables
+- [x] Admin-protected telephony readiness, outbound request and call-history endpoints
+- [x] Consent reference required; promotional calling disabled behind DLT/DND/140-series gates
+- [x] Exotel terminal status callback
+- [ ] Deploy and benchmark a real-time AgentStream media bridge (STT, LLM, TTS, barge-in)
+- [ ] Configure ExoPhone inbound Voicebot/ExoML routing
+- [ ] Verify mobile-operator call forwarding to ExoPhone
+- [ ] Complete Exotel and access-provider compliance onboarding before promotional calls
+- [ ] Add human handoff, opt-out suppression and durable call/consent audit records
