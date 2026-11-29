@@ -3,10 +3,10 @@ from __future__ import annotations
 
 import hmac
 import os
-import re
 from typing import Literal
+from urllib.parse import parse_qs
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Query
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
@@ -46,8 +46,6 @@ async def outbound_call(payload: OutboundCallRequest, db: Session = Depends(get_
         raise HTTPException(status_code=422, detail="Explicit customer consent is required before placing an outbound call.")
 
     if payload.purpose == "promotional":
-        # Promotional voice calls in India require the appropriate registered
-        # sender/telemarketer setup, preference scrubbing and 140-series routing.
         required = (
             os.getenv("EXOTEL_DLT_REGISTERED", "false").lower() == "true"
             and os.getenv("EXOTEL_DND_SCRUBBING_ENABLED", "false").lower() == "true"
@@ -63,8 +61,6 @@ async def outbound_call(payload: OutboundCallRequest, db: Session = Depends(get_
     else:
         caller_id = None
 
-    # Never write consent claims without a CRM reference; store the reference
-    # and purpose so the business can audit the source of permission.
     result = await place_voice_ai_call(
         payload.to_number,
         purpose=payload.purpose,
@@ -90,18 +86,26 @@ async def outbound_call(payload: OutboundCallRequest, db: Session = Depends(get_
 
 @router.post("/exotel/status")
 async def exotel_status(
+    request: Request,
     token: str = Query(default=""),
     db: Session = Depends(get_db),
 ):
     expected = os.getenv("EXOTEL_STATUS_TOKEN", "")
     if not expected or not hmac.compare_digest(token, expected):
         raise HTTPException(status_code=401, detail="Invalid callback token.")
-    # Exotel status callbacks are form-encoded; FastAPI parses the body below.
-    from fastapi import Request
-    raise HTTPException(
-        status_code=501,
-        detail="Status callback handler requires form parsing; configure after provider sandbox verification.",
-    )
+
+    raw = (await request.body()).decode("utf-8", errors="replace")
+    form = {key: values[-1] for key, values in parse_qs(raw).items() if values}
+    call_sid = form.get("CallSid") or form.get("call_sid")
+    status = form.get("CallStatus") or form.get("Status") or form.get("status")
+    if not call_sid or not status:
+        return {"received": True, "updated": False, "reason": "missing_call_id_or_status"}
+
+    call = db.query(TelephonyCall).filter(TelephonyCall.provider_call_id == call_sid).first()
+    if call:
+        call.status = status[:40]
+        db.commit()
+    return {"received": True, "updated": bool(call)}
 
 
 @router.get("/calls", dependencies=[Depends(require_admin)])
