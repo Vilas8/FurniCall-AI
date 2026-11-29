@@ -2,7 +2,7 @@ import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.routers import chat, leads, products, calls, telephony
+from app.routers import chat, leads, products, calls, telephony, sarvam
 from app.db import init_db
 
 app = FastAPI(
@@ -37,3 +37,5 @@ app.include_router(telephony.router, prefix="/api")
 @app.get("/health")
 def health():
     return {"status": "ok", "service": "FurniCall AI"}
+
+app.include_router(sarvam.router, prefix="/api")
