@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.db import get_db
-from app.models import TelephonyCall
+from app.models import CallConsent, TelephonyCall
 from app.telephony.exotel import place_voice_ai_call, readiness
 
 router = APIRouter(prefix="/telephony", tags=["telephony"])
@@ -22,8 +22,7 @@ class OutboundCallRequest(BaseModel):
     customer_name: str = Field(default="Customer", max_length=120)
     language: Literal["Kannada", "Hindi", "English"] = "Kannada"
     purpose: Literal["customer_requested_callback", "promotional"] = "customer_requested_callback"
-    consent_confirmed: bool
-    consent_reference: str = Field(min_length=4, max_length=120, description="CRM reference proving the customer's opt-in")
+    consent_reference: str = Field(min_length=4, max_length=120, description="Reference to an active consent record stored in FurniCall")
     campaign_id: str | None = Field(default=None, max_length=80)
 
 
@@ -42,8 +41,14 @@ def telephony_readiness():
 
 @router.post("/outbound", dependencies=[Depends(require_admin)])
 async def outbound_call(payload: OutboundCallRequest, db: Session = Depends(get_db)):
-    if not payload.consent_confirmed:
-        raise HTTPException(status_code=422, detail="Explicit customer consent is required before placing an outbound call.")
+    consent = db.query(CallConsent).filter(
+        CallConsent.consent_reference == payload.consent_reference,
+        CallConsent.phone == payload.to_number,
+        CallConsent.is_active.is_(True),
+        CallConsent.purpose == payload.purpose,
+    ).first()
+    if not consent:
+        raise HTTPException(status_code=403, detail="No active matching consent record exists for this number and call purpose. Record the customer's opt-in first.")
 
     if payload.purpose == "promotional":
         required = (
@@ -106,6 +111,48 @@ async def exotel_status(
         call.status = status[:40]
         db.commit()
     return {"received": True, "updated": bool(call)}
+
+
+
+
+class ConsentCreate(BaseModel):
+    phone: str = Field(pattern=r"^\+91[6-9]\d{9}$")
+    consent_reference: str = Field(min_length=4, max_length=120)
+    purpose: Literal["customer_requested_callback", "promotional"]
+    source: Literal["website_form", "in_store", "signed_form", "customer_initiated_call", "other"]
+    evidence_note: str = Field(default="", max_length=300)
+
+
+@router.post("/consents", dependencies=[Depends(require_admin)])
+def create_consent(payload: ConsentCreate, db: Session = Depends(get_db)):
+    existing = db.query(CallConsent).filter(
+        CallConsent.consent_reference == payload.consent_reference
+    ).first()
+    if existing:
+        raise HTTPException(status_code=409, detail="Consent reference already exists.")
+    record = CallConsent(**payload.model_dump())
+    db.add(record)
+    db.commit()
+    db.refresh(record)
+    return {
+        "id": record.id,
+        "consent_reference": record.consent_reference,
+        "phone": record.phone,
+        "purpose": record.purpose,
+        "is_active": record.is_active,
+    }
+
+
+@router.post("/consents/{consent_reference}/revoke", dependencies=[Depends(require_admin)])
+def revoke_consent(consent_reference: str, db: Session = Depends(get_db)):
+    record = db.query(CallConsent).filter(
+        CallConsent.consent_reference == consent_reference
+    ).first()
+    if not record:
+        raise HTTPException(status_code=404, detail="Consent record not found.")
+    record.is_active = False
+    db.commit()
+    return {"revoked": True, "consent_reference": consent_reference}
 
 
 @router.get("/calls", dependencies=[Depends(require_admin)])
