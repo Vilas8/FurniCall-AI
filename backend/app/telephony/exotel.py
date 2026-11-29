@@ -82,7 +82,7 @@ async def place_voice_ai_call(
         "CallerId": caller_id or cfg.caller_id,
         "StreamUrl": cfg.stream_url,
         "StreamType": "bidirectional",
-        "TimeLimit": str(int(os.getenv("EXOTEL_MAX_CALL_SECONDS", "600"))),
+        "TimeLimit": str(min(max(int(os.getenv("EXOTEL_MAX_CALL_SECONDS", "600")), 1), 14400)),
         "CustomField": custom_field[:128],
         "StatusCallback": f"{callback}?token={cfg.status_token}",
         "StatusCallbackEvents[]": "terminal",
@@ -92,7 +92,7 @@ async def place_voice_ai_call(
         async with httpx.AsyncClient(
             auth=(cfg.api_key, cfg.api_token), timeout=20.0
         ) as client:
-            response = await client.post(url, data=data)
+            response = await client.post(url, files=[(key, (None, value)) for key, value in data.items()])
             response.raise_for_status()
             payload = response.json()
     except httpx.HTTPStatusError as exc:
