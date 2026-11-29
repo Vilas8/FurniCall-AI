@@ -79,7 +79,7 @@ See `docs/architecture.md` and `docs/roadmap.md`.
 ## Deploy a public demo on Render
 
 1. Open https://dashboard.render.com/blueprints and connect this GitHub repository.
-2. Select the `deploy/render-free` branch and apply the Blueprint.
+2. Select the `main` branch and apply the Blueprint.
 3. Render creates `furnicall-api` and `furnicall-web` from `render.yaml`.
 4. Wait for both services to finish deploying. Open the web service URL and check the API at `/health` and `/docs`.
 
