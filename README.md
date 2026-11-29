@@ -68,7 +68,7 @@ Set `LLM_PROVIDER=ollama` in `backend/.env`. Without Ollama, the demo uses a det
 
 - Browser voice uses the browser's Web Speech API when available; browser speech voices vary by operating system and installed language packs. For reliable multilingual voice, configure Bolo Speech.
 - Browser microphone interaction is not a phone call.
-- The Exotel API adapter, admin-protected endpoints, consent records and status callback are implemented as an integration foundation; the realtime AgentStream media bridge, inbound Voicebot route, human handoff and provider onboarding remain unfinished.
+- The Exotel API adapter, admin-protected endpoints, consent records and status callback are implemented as an integration foundation; Sarvam Voice Agents CRM API tools and signed call-result webhook are implemented in `docs/sarvam-crm-integration.md`; the realtime AgentStream media bridge, inbound Voicebot route, human handoff and provider onboarding remain unfinished.
 - Promotional outbound calls remain disabled until registered sender/telemarketer onboarding, DND preference scrubbing and provider-approved 140-series routing are confirmed.
 - Demo catalogue and leads are synthetic.
 
