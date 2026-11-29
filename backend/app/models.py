@@ -55,3 +55,20 @@ class CallConsent(Base):
     evidence_note: Mapped[str] = mapped_column(String(300), default="")
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now_utc)
+
+
+class SarvamInteraction(Base):
+    __tablename__ = "sarvam_interactions"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    interaction_id: Mapped[str] = mapped_column(String(160), unique=True, index=True)
+    phone: Mapped[str] = mapped_column(String(32), index=True)
+    customer_name: Mapped[str] = mapped_column(String(120), default="Customer")
+    language: Mapped[str] = mapped_column(String(20), default="English")
+    product_interest: Mapped[str] = mapped_column(String(120), default="Not specified")
+    budget: Mapped[str] = mapped_column(String(80), default="Not specified")
+    outcome: Mapped[str] = mapped_column(String(40), default="completed")
+    duration_seconds: Mapped[int] = mapped_column(Integer, default=0)
+    transcript: Mapped[str] = mapped_column(Text, default="")
+    agent_variables: Mapped[str] = mapped_column(Text, default="{}")
+    raw_payload: Mapped[str] = mapped_column(Text, default="{}")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now_utc)

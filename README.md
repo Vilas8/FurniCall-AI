@@ -68,7 +68,7 @@ Set `LLM_PROVIDER=ollama` in `backend/.env`. Without Ollama, the demo uses a det
 
 - Browser voice uses the browser's Web Speech API when available; browser speech voices vary by operating system and installed language packs. For reliable multilingual voice, configure Bolo Speech.
 - Browser microphone interaction is not a phone call.
-- The Exotel API adapter, admin-protected endpoints, consent records and status callback are implemented as an integration foundation; the realtime AgentStream media bridge, inbound Voicebot route, human handoff and provider onboarding remain unfinished.
+- The Exotel API adapter, admin-protected endpoints, consent records and status callback are implemented as an integration foundation. Sarvam Voice Agents can connect to Exotel using the Voicebot applet; completed inbound calls can sync transcripts and extracted lead details into the FurniCall CRM webhook. Human handoff and production provider onboarding still require separate configuration.
 - Promotional outbound calls remain disabled until registered sender/telemarketer onboarding, DND preference scrubbing and provider-approved 140-series routing are confirmed.
 - Demo catalogue and leads are synthetic.
 
@@ -85,3 +85,8 @@ See `docs/architecture.md` and `docs/roadmap.md`.
 4. Wait for both services to finish deploying. Open the web service URL and check the API at `/health` and `/docs`.
 
 The free services may sleep when idle and take time to wake. The SQLite database is stored on an ephemeral filesystem and can be reset during redeploy/restart; this is acceptable only for a disposable demo. Use a managed persistent database before relying on stored customer leads. The hosted browser simulator does not place real telephone calls.
+
+
+## Sarvam Voice Agents + Exotel CRM integration
+
+See [docs/integrations/sarvam-exotel-crm.md](docs/integrations/sarvam-exotel-crm.md) for the Exotel-to-Sarvam call flow, the FurniCall inbound CRM webhook URL, signed webhook setup, environment variables and end-to-end test checklist.
